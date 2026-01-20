@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import AddMemberForm from './AddMemberForm';
+import AddMemberForm from '../team/AddMemberForm';
 
 export default function AddMemberModal() {
 

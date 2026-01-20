@@ -1,4 +1,4 @@
-import z, { email } from 'zod';
+import z from 'zod';
 
 
 export const projectSchema = z.object({
@@ -73,6 +73,6 @@ const teamMemberSchema = userSchema.pick({
     email : true,
     _id : true
 })
-
+export const teamMembersSchema = z.array(teamMemberSchema)
 export type TeamMember = z.infer<typeof teamMemberSchema>
 export type TeamMemberForm = Pick<TeamMember, 'email'>
