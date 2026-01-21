@@ -1,13 +1,5 @@
 import z from 'zod';
 
-
-export const projectSchema = z.object({
-    _id : z.string(),
-    projectName : z.string(),
-    clientName : z.string(),
-    description : z.string()
-})
-
 export const authSchema = z.object({
     name : z.string(),
     email : z.string(),
@@ -15,6 +7,33 @@ export const authSchema = z.object({
     password_confirmation : z.string(),
     token : z.string()
 })
+export const userSchema = authSchema.pick({
+    name:true,
+    email:true
+}).extend({
+    _id: z.string()
+})
+
+export const projectSchema = z.object({
+    _id : z.string(),
+    projectName : z.string(),
+    clientName : z.string(),
+    description : z.string(),
+    manager : userSchema.pick({_id : true})
+})
+
+
+export const dashboardProjectSchema = z.array(
+    projectSchema.pick({
+        _id : true,
+        projectName : true,
+        clientName : true,
+        description : true,
+        manager : true
+    })
+)
+
+
 
 type Auth = z.infer<typeof authSchema>
 export type UserLoginForm = Pick<Auth, 'email' | 'password'>
@@ -26,23 +45,10 @@ export type NewPasswordForm = Pick<Auth, 'password' | 'password_confirmation'>
 
 export type TokenConfirmation = Pick<Auth, 'token'>
 
-export const userSchema = authSchema.pick({
-    name:true,
-    email:true
-}).extend({
-    _id: z.string()
-})
+
 
 export type User = z.infer<typeof userSchema>
 
-export const dashboardProjectSchema = z.array(
-    projectSchema.pick({
-        _id : true,
-        projectName : true,
-        clientName : true,
-        description : true
-    })
-)
 
 export const taskStatusSchema = z.enum(['pending' , 'onHold', 'inProgress', 'underReview', 'completed'])
 
@@ -76,3 +82,9 @@ const teamMemberSchema = userSchema.pick({
 export const teamMembersSchema = z.array(teamMemberSchema)
 export type TeamMember = z.infer<typeof teamMemberSchema>
 export type TeamMemberForm = Pick<TeamMember, 'email'>
+
+export const projectTeamSchema = z.object({
+    manager: projectSchema.shape.manager,
+    team: teamMembersSchema
+})
+export type ProjectTeam = z.infer<typeof projectTeamSchema>

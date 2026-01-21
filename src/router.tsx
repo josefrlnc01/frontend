@@ -1,7 +1,7 @@
 import {BrowserRouter, Routes, Route} from 'react-router-dom'
 import AppLayout from '@/layouts/AppLayout'
 import DashboardView from '@/views/DashboardView'
-import CreateProjectView from './projects/CreateProjectView'
+import CreateProjectView from './views/projects/CreateProjectView'
 import EditProjectView from './views/EditProjectView'
 import ProjectDetails from './views/ProjectDetails'
 import EditTaskView from './views/EditTaskView'

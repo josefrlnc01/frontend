@@ -18,15 +18,19 @@ export async function createProject ( formData : ProjectFormData) {
 export async function getProjects () {
     try {
         const { data } = await api.get('/projects');
+        console.log('API response data:', data);
         const result = dashboardProjectSchema.safeParse(data);
+        console.log('Validation result:', result);
         if (result.success) {
             return result.data;
         }
         
     } catch (error) {
+        console.log('API error:', error);
         if (isAxiosError(error) && error.response) {
                 throw new Error(error.response.data.error)
             }
+        throw error;
     }
 }
 

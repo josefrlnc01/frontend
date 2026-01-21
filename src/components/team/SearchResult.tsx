@@ -1,6 +1,6 @@
 import { addMemberToProject } from '@/api/TeamApi'
 import type { TeamMember} from '@/types/index'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -13,6 +13,7 @@ type SearchResultProps = {
 export default function SearchResult({user, reset} : SearchResultProps) {
     const navigate = useNavigate()
     const params = useParams()
+    const queryClient = useQueryClient()
     const projectId = params.projectId!
     const {mutate} = useMutation({
         mutationFn : addMemberToProject,
@@ -23,6 +24,7 @@ export default function SearchResult({user, reset} : SearchResultProps) {
             toast.success(data)
             reset()
             navigate(location.pathname, {replace : true})
+            queryClient.invalidateQueries({queryKey : ['projectTeam', projectId]})
         }
     })
 

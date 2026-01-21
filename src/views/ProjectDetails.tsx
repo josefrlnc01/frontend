@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import AddTaskModal from "@/components/tasks/AddTaskModal"
 import ShowTasks from "@/components/tasks/ShowTasks"
 import TaskModalDetails from "@/components/tasks/TaskModalDetails"
+import { useAuth } from "@/hooks/useAuth"
 
 export default function ProjectDetails() {
   const params = useParams()
@@ -14,7 +15,7 @@ export default function ProjectDetails() {
       queryFn : () => getProjectById(projectId),
       retry : false
     })
-
+   
  
 
   if (isLoading) return 'Cargando...'
@@ -25,6 +26,7 @@ export default function ProjectDetails() {
     <>
     <h1 className="text-5xl text-center font-black">{data.projectName}</h1>
     <p className="text-2xl font-light text-gray-500 mt-5">{data.description}</p>
+   
      <nav className="my-5 flex gap-3">
         <button 
         onClick={() => navigate('?newTask=true')}

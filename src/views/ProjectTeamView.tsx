@@ -1,34 +1,57 @@
 import { Menu, Transition } from '@headlessui/react'
 import { EllipsisVerticalIcon } from '@heroicons/react/20/solid'
 import { Fragment } from 'react/jsx-runtime'
-import { getProjectTeam } from '@/api/TeamApi'
+import { deleteMemberById, getProjectTeam } from '@/api/TeamApi'
 import AddMemberModal from '@/components/team/AddMemberModal'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import { useAuth } from '@/hooks/useAuth'
+import { isManager } from '@/utils/policies'
 
 export default function ProjectTeamView() {
     const navigate = useNavigate()
     const params = useParams()
+    const {data : user, isLoading : authLoading} = useAuth()
+    const queryClient = useQueryClient()
     const projectId = params.projectId!
     const {data, isError, isLoading} = useQuery({
-      queryKey : ['projectTeam', projectId],
-      queryFn :() => getProjectTeam(projectId),
-      retry: false
+        queryKey : ['projectTeam', projectId],
+        queryFn :() => getProjectTeam(projectId),
+        retry: false
     })
 
-    if (isLoading) {
-      return 'Cargando...'
+    
+
+    const {mutate} = useMutation({
+        mutationFn : deleteMemberById,
+        onError : (error) => {
+            toast.error(error.message)
+        },
+        onSuccess : (data) => {
+            toast.success(data),
+            queryClient.invalidateQueries({queryKey : ['projectTeam', projectId]})
+        }
+
+    })
+
+    
+    if (isLoading && authLoading) {
+        return 'Cargando...'
     }
 
     if (isError) {
-      return <Navigate to={'/404'}/>
+        return <Navigate to={'/404'}/>
     }
 
-  if (data) return (
+    if (data && user) {
+        const { manager, team } = data
+        return (
     <>
-      <h1 className="text-5xl text-center font-black">Administra los miembros de equipo</h1>
+        <h1 className="text-5xl text-center font-black">Administra los miembros de equipo</h1>
     <p className="text-2xl font-light text-gray-500 mt-5">Miembros del proyecto</p>
-     <nav className="my-5 flex gap-3">
+    {isManager(user._id, manager)}
+        <nav className="my-5 flex gap-3">
         <button 
         onClick={() => navigate(location.pathname + '?addMember=true')}
         type="button"
@@ -39,21 +62,20 @@ export default function ProjectTeamView() {
 
         <Link 
         to={`/projects/${projectId}`}
-         className="bg-blue-800 rounded-sm p-4 m-auto text-white text-xl cursor-pointer transition-colors"
+            className="bg-blue-800 rounded-sm p-4 m-auto text-white text-xl cursor-pointer transition-colors"
         >
         Volver a proyecto
         </Link>
     </nav>
-       <h2 className="text-5xl font-black my-10">Miembros actuales</h2>
-            {data.length ? (
+        <h2 className="text-5xl font-black my-10">Miembros actuales</h2>
+            {team.length ? (
                 <ul role="list" className="divide-y divide-gray-100 border border-gray-100 mt-10 bg-white shadow-lg">
-                    {data?.map((member) => (
+                    {team.map((member) => (
                         <li key={member._id} className="flex justify-between gap-x-6 px-5 py-10">
                             <div className="flex min-w-0 gap-x-4">
                                 <div className="min-w-0 flex-auto space-y-2">
                                     <p className="text-2xl font-black text-gray-600">
-                                      {member.name}
-                                       
+                                    {member.name}
                                     </p>
                                     <p className="text-sm text-gray-400">
                                         {member.email}
@@ -78,6 +100,9 @@ export default function ProjectTeamView() {
                                         <Menu.Items className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
                                             <Menu.Item>
                                                 <button
+                                                onClick={() => {
+                                                    mutate({projectId, userId : member._id})
+                                                }}
                                                     type='button'
                                                     className='block px-3 py-1 text-sm leading-6 text-red-500'
                                                 >
@@ -97,4 +122,5 @@ export default function ProjectTeamView() {
     <AddMemberModal/>
     </>
   )
+    }
 }
